@@ -33,13 +33,13 @@ const COL = {
   FIRST_NAME: 10,         // K
   LAST_NAME: 11,          // L
   BENCHMARK_PCT: 29,      // AD
-  CURRENT_GRADE: 30,      // AE
   NEXT_YEAR_SCHOOL: 39,   // AN
   TEACHER_EMAIL: 40,      // AO (Teacher Email linked to student)
-  REC_PLACEMENT: 41,      // AP (Recommended Placement)
-  FINAL_PLACEMENT: 42,    // AQ (Final Teacher Placement)
-  TEACHER_COMMENTS: 43,   // AR (Teacher Comments)
-  GLC_NOTES: 44           // AS (GLC Notes)
+  CURRENT_GRADE: 41,      // AP (Current Grade entered by teacher)
+  REC_PLACEMENT: 42,      // AQ (Matrix Recommendation)
+  FINAL_PLACEMENT: 43,    // AR (Teacher Recommendation)
+  TEACHER_COMMENTS: 44,   // AS (Teacher Comments)
+  GLC_NOTES: 45           // AT (GLC Notes)
 };
 
 // 0-based column indices for Sites
@@ -468,12 +468,13 @@ function saveGlcNotes_(auth, updates) {
 }
 
 /**
- * Ensures output headers exist in AP1:AS1 without overwriting existing headers.
+ * Ensures output headers exist in AP1:AT1 without overwriting existing headers.
  */
 function ensureOutputHeaders_(sheet) {
   const headers = [
-    { col: COL.REC_PLACEMENT + 1, label: 'Recommended Placement' },
-    { col: COL.FINAL_PLACEMENT + 1, label: 'Final Teacher Placement' },
+    { col: COL.CURRENT_GRADE + 1, label: 'Current Grade' },
+    { col: COL.REC_PLACEMENT + 1, label: 'Matrix Recommendation' },
+    { col: COL.FINAL_PLACEMENT + 1, label: 'Teacher Recommendation' },
     { col: COL.TEACHER_COMMENTS + 1, label: 'Teacher Comments' },
     { col: COL.GLC_NOTES + 1, label: 'GLC Notes' }
   ];
