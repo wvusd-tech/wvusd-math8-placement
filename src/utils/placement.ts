@@ -62,7 +62,7 @@ export function getPlacementBadgeClasses(placement: string): string {
     case 'Double Period Algebra 1':
       return 'bg-amber-50 text-amber-800 border-amber-200';
     case 'Intro to Algebra':
-      return 'bg-rose-50 text-rose-800 border-rose-200';
+      return 'bg-sky-50 text-sky-800 border-sky-200';
     default:
       return 'bg-slate-100 text-slate-600 border-slate-200';
   }

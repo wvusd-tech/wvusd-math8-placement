@@ -399,7 +399,7 @@ export function GlcView({
                   <th className="py-2.5 px-3">Feeder / Teacher</th>
                   <th className="py-2.5 px-3 text-right">Score %</th>
                   <th className="py-2.5 px-3 text-center">Grade</th>
-                  <th className="py-2.5 px-3">Final Placement</th>
+                  <th className="py-2.5 px-3">Teacher Recommendation</th>
                   <th className="py-2.5 px-3">Teacher Comments</th>
                   <th className="py-2.5 px-4">GLC Notes</th>
                 </tr>
@@ -422,9 +422,13 @@ export function GlcView({
                   return (
                     <tr
                       key={s.rowNumber}
-                      className={`hover:bg-slate-50/80 transition-colors ${
-                        overridden ? 'bg-purple-50/30' : ''
-                      } ${isDirty ? 'bg-amber-50/30' : ''}`}
+                      className={`transition-colors ${
+                        overridden
+                          ? 'bg-rose-50 hover:bg-rose-100/80'
+                          : isDirty
+                            ? 'bg-amber-50/40 hover:bg-amber-50/70'
+                            : 'hover:bg-slate-50/80'
+                      }`}
                     >
                       <td className="py-2.5 px-4 whitespace-nowrap">
                         <div className="font-medium text-slate-900">
@@ -464,8 +468,8 @@ export function GlcView({
                             )}
                           </div>
                           {overridden && (
-                            <span className="text-[11px] text-slate-500">
-                              Rec: {s.recommendedPlacement}
+                            <span className="text-[11px] text-rose-700 font-medium">
+                              Matrix: {s.recommendedPlacement}
                             </span>
                           )}
                         </div>

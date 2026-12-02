@@ -328,8 +328,8 @@ export function TeacherView({
                     <th className="py-2.5 px-3">Dest. HS</th>
                     <th className="py-2.5 px-3 text-right">Score %</th>
                     <th className="py-2.5 px-3">Math Grade</th>
-                    <th className="py-2.5 px-3">Recommended</th>
-                    <th className="py-2.5 px-3">Final Placement</th>
+                    <th className="py-2.5 px-3">Matrix Recommendation</th>
+                    <th className="py-2.5 px-3">Teacher Recommendation</th>
                     <th className="py-2.5 px-4">Teacher Comments</th>
                   </tr>
                 </thead>
@@ -350,8 +350,12 @@ export function TeacherView({
                     return (
                       <tr
                         key={student.rowNumber}
-                        className={`hover:bg-slate-50/80 transition-colors ${
-                          eff.isDirty ? 'bg-amber-50/30' : ''
+                        className={`transition-colors ${
+                          overridden
+                            ? 'bg-rose-50 hover:bg-rose-100/80'
+                            : eff.isDirty
+                              ? 'bg-amber-50/40 hover:bg-amber-50/70'
+                              : 'hover:bg-slate-50/80'
                         }`}
                       >
                         <td className="py-2.5 px-4 whitespace-nowrap">
