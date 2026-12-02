@@ -7,8 +7,16 @@
  */
 
 const SPREADSHEET_ID = '1IlRtwFUj-zFj6n8Xkb2k6FsbHSSEUb5juG74s4QFau4';
-const FORM_RESPONSES_SHEET = 'Form Responses';
+const FORM_RESPONSES_SHEET_NAMES = ['Form Responses 1', 'Form Responses'];
 const SITES_SHEET = 'Sites';
+
+function getFormResponsesSheet_(ss) {
+  for (let i = 0; i < FORM_RESPONSES_SHEET_NAMES.length; i++) {
+    const s = ss.getSheetByName(FORM_RESPONSES_SHEET_NAMES[i]);
+    if (s) return s;
+  }
+  return null;
+}
 
 // 0-based column indices for Form Responses
 const COL = {
@@ -27,10 +35,11 @@ const COL = {
   BENCHMARK_PCT: 29,      // AD
   CURRENT_GRADE: 30,      // AE
   NEXT_YEAR_SCHOOL: 39,   // AN
-  REC_PLACEMENT: 40,      // AO
-  FINAL_PLACEMENT: 41,    // AP
-  TEACHER_COMMENTS: 42,   // AQ
-  GLC_NOTES: 43           // AR
+  TEACHER_EMAIL: 40,      // AO (Teacher Email linked to student)
+  REC_PLACEMENT: 41,      // AP (Recommended Placement)
+  FINAL_PLACEMENT: 42,    // AQ (Final Teacher Placement)
+  TEACHER_COMMENTS: 43,   // AR (Teacher Comments)
+  GLC_NOTES: 44           // AS (GLC Notes)
 };
 
 // 0-based column indices for Sites
@@ -268,7 +277,7 @@ function resolveUserFromSites_(email, displayName) {
  */
 function getPlacementData_(auth) {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  const sheet = ss.getSheetByName(FORM_RESPONSES_SHEET);
+  const sheet = getFormResponsesSheet_(ss);
   if (!sheet) {
     throw createError_('Configuration error: Form Responses tab not found.', 500);
   }
@@ -291,7 +300,7 @@ function getPlacementData_(auth) {
 
     // Server-side role filtering
     if (auth.role === 'TEACHER') {
-      if (!isRowOwnedByTeacher_(record, auth.teacherMatches)) {
+      if (!isRowOwnedByTeacher_(record, auth.teacherMatches, auth.email)) {
         continue;
       }
     } else if (auth.role === 'GLC') {
@@ -334,7 +343,8 @@ function saveTeacherUpdates_(auth, updates) {
 
   try {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    const sheet = ss.getSheetByName(FORM_RESPONSES_SHEET);
+    const sheet = getFormResponsesSheet_(ss);
+    ensureOutputHeaders_(sheet);
     const range = sheet.getDataRange();
     const values = range.getValues();
     const displayValues = range.getDisplayValues();
@@ -359,7 +369,7 @@ function saveTeacherUpdates_(auth, updates) {
       }
 
       // Server-side authorization check for TEACHER role
-      if (auth.role === 'TEACHER' && !isRowOwnedByTeacher_(record, auth.teacherMatches)) {
+      if (auth.role === 'TEACHER' && !isRowOwnedByTeacher_(record, auth.teacherMatches, auth.email)) {
         throw createError_('Forbidden: You are not authorized to edit student ' + record.studentId + '.', 403);
       }
 
@@ -410,7 +420,8 @@ function saveGlcNotes_(auth, updates) {
 
   try {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    const sheet = ss.getSheetByName(FORM_RESPONSES_SHEET);
+    const sheet = getFormResponsesSheet_(ss);
+    ensureOutputHeaders_(sheet);
     const range = sheet.getDataRange();
     const values = range.getValues();
     const displayValues = range.getDisplayValues();
@@ -457,6 +468,24 @@ function saveGlcNotes_(auth, updates) {
 }
 
 /**
+ * Ensures output headers exist in AP1:AS1 without overwriting existing headers.
+ */
+function ensureOutputHeaders_(sheet) {
+  const headers = [
+    { col: COL.REC_PLACEMENT + 1, label: 'Recommended Placement' },
+    { col: COL.FINAL_PLACEMENT + 1, label: 'Final Teacher Placement' },
+    { col: COL.TEACHER_COMMENTS + 1, label: 'Teacher Comments' },
+    { col: COL.GLC_NOTES + 1, label: 'GLC Notes' }
+  ];
+  for (let i = 0; i < headers.length; i++) {
+    const cell = sheet.getRange(1, headers[i].col);
+    if (!String(cell.getValue() || '').trim()) {
+      cell.setValue(headers[i].label);
+    }
+  }
+}
+
+/**
  * Builds a normalized student record from a Form Responses row.
  */
 function buildStudentRecord_(row, disp, rowNumber) {
@@ -474,6 +503,7 @@ function buildStudentRecord_(row, disp, rowNumber) {
     site: site,
     schoolYear: String(disp[COL.SCHOOL_YEAR] || '').trim(),
     currentTeacher: currentTeacher,
+    teacherEmail: normalizeEmail_(disp[COL.TEACHER_EMAIL]),
     period: String(disp[COL.PERIOD] || '').trim(),
     studentId: String(disp[COL.STUDENT_ID] || '').trim(),
     rawScore: String(disp[COL.RAW_SCORE] || '').trim(),
@@ -507,9 +537,21 @@ function coalesceCurrentTeacher_(site, disp) {
 }
 
 /**
- * Checks if a student row belongs to one of the teacher's Sites entries.
+ * Checks if a student row belongs to the teacher via Col AO (teacherEmail)
+ * or via Sites teacher name/email match.
  */
-function isRowOwnedByTeacher_(record, teacherMatches) {
+function isRowOwnedByTeacher_(record, teacherMatches, authEmail) {
+  if (record.teacherEmail) {
+    if (authEmail && record.teacherEmail === normalizeEmail_(authEmail)) {
+      return true;
+    }
+    for (let i = 0; i < teacherMatches.length; i++) {
+      if (teacherMatches[i].teacherEmail && record.teacherEmail === normalizeEmail_(teacherMatches[i].teacherEmail)) {
+        return true;
+      }
+    }
+  }
+
   const rowSite = normalizeText_(record.site);
   const rowTeacher = normalizeText_(record.currentTeacher);
   if (!rowTeacher) return false;
