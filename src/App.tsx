@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Loader2, LogOut, RefreshCw, Shield } from 'lucide-react';
+import { Loader2, LogOut, RefreshCw } from 'lucide-react';
 import { AdminView } from './components/AdminView';
 import { GlcView } from './components/GlcView';
 import { GoogleSignInGate } from './components/GoogleSignInGate';
@@ -111,9 +111,11 @@ export default function App() {
       <header className="bg-white border-b border-slate-200 sticky top-0 z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-sm">
-              <Shield className="w-5 h-5" />
-            </div>
+            <img
+              src={`${import.meta.env.BASE_URL}logo.png`}
+              alt="WVUSD Math 8 Placement Portal logo"
+              className="w-9 h-9 object-contain"
+            />
             <div>
               <h1 className="text-base font-bold text-slate-900 leading-tight">
                 WVUSD Math 8 Placement Portal

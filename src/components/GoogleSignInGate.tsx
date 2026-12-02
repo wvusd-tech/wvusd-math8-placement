@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertCircle, ShieldCheck } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { getConfigIssues } from '../utils/api';
 
 declare global {
@@ -98,9 +98,11 @@ export function GoogleSignInGate({
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 via-blue-50 to-slate-100 px-4">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
         <div className="flex flex-col items-center text-center">
-          <div className="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center mb-4 shadow-sm">
-            <ShieldCheck className="w-6 h-6" />
-          </div>
+          <img
+            src={`${import.meta.env.BASE_URL}logo.png`}
+            alt="WVUSD Math 8 Placement Portal logo"
+            className="w-14 h-14 object-contain mb-4"
+          />
           <h1 className="text-xl font-bold text-slate-900">
             WVUSD Math 8 Placement Portal
           </h1>
