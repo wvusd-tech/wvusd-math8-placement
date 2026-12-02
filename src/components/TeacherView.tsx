@@ -426,17 +426,25 @@ export function TeacherView({
                           </div>
                         </td>
                         <td className="py-2.5 px-4 min-w-[220px]">
-                          <input
-                            type="text"
+                          <textarea
+                            rows={1}
                             aria-label={`Teacher comments for ${student.firstName} ${student.lastName}`}
                             value={eff.teacherComments}
-                            onChange={(e) =>
+                            ref={(el) => {
+                              if (el) {
+                                el.style.height = 'auto';
+                                el.style.height = `${el.scrollHeight}px`;
+                              }
+                            }}
+                            onChange={(e) => {
+                              e.target.style.height = 'auto';
+                              e.target.style.height = `${e.target.scrollHeight}px`;
                               updateDraft(student, {
                                 teacherComments: e.target.value,
-                              })
-                            }
+                              });
+                            }}
                             placeholder="Optional comments..."
-                            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none overflow-hidden break-words leading-relaxed"
                           />
                         </td>
                       </tr>

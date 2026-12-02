@@ -480,11 +480,19 @@ export function GlcView({
                         )}
                       </td>
                       <td className="py-2.5 px-4 min-w-[220px]">
-                        <input
-                          type="text"
+                        <textarea
+                          rows={1}
                           aria-label={`GLC notes for ${s.firstName} ${s.lastName}`}
                           value={noteVal}
+                          ref={(el) => {
+                            if (el) {
+                              el.style.height = 'auto';
+                              el.style.height = `${el.scrollHeight}px`;
+                            }
+                          }}
                           onChange={(e) => {
+                            e.target.style.height = 'auto';
+                            e.target.style.height = `${e.target.scrollHeight}px`;
                             setSaveMessage(null);
                             setNoteDrafts((prev) => ({
                               ...prev,
@@ -492,7 +500,7 @@ export function GlcView({
                             }));
                           }}
                           placeholder="Add GLC notes..."
-                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none overflow-hidden break-words leading-relaxed"
                         />
                       </td>
                     </tr>

@@ -491,7 +491,12 @@ function ensureOutputHeaders_(sheet) {
 function buildStudentRecord_(row, disp, rowNumber) {
   const site = String(disp[COL.SITE] || '').trim();
   const currentTeacher = coalesceCurrentTeacher_(site, disp);
-  const benchmarkScore = parseScorePercent_(row[COL.BENCHMARK_PCT], disp[COL.BENCHMARK_PCT]);
+  const benchmarkScore = resolveBenchmarkScore_(
+    row[COL.BENCHMARK_PCT],
+    disp[COL.BENCHMARK_PCT],
+    row[COL.RAW_SCORE],
+    disp[COL.RAW_SCORE]
+  );
   const currentMathGrade = normalizeGrade_(disp[COL.CURRENT_GRADE]);
   const storedRec = String(disp[COL.REC_PLACEMENT] || '').trim();
   const calculatedRec = calculateRecommendedPlacement_(benchmarkScore, currentMathGrade);
@@ -616,6 +621,33 @@ function calculateRecommendedPlacement_(scorePercent, grade) {
     return 'Intro to Algebra';
   }
   return '';
+}
+
+function resolveBenchmarkScore_(pctRaw, pctDisp, scoreRaw, scoreDisp) {
+  const fromPct = parseScorePercent_(pctRaw, pctDisp);
+  if (fromPct !== null) {
+    return fromPct;
+  }
+
+  // Fallback: compute percentage from Col J (Raw Score, e.g., "15 / 25" or "24/25" or 15)
+  const rawStr = String(scoreDisp || scoreRaw || '').trim();
+  if (!rawStr) return null;
+
+  const fracMatch = rawStr.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  if (fracMatch) {
+    const num = parseFloat(fracMatch[1]);
+    const den = parseFloat(fracMatch[2]);
+    if (!isNaN(num) && !isNaN(den) && den > 0) {
+      return Math.round((num / den) * 1000) / 10;
+    }
+  }
+
+  const numOnly = parseFloat(rawStr);
+  if (!isNaN(numOnly) && numOnly >= 0 && numOnly <= 25) {
+    return Math.round((numOnly / 25) * 1000) / 10;
+  }
+
+  return null;
 }
 
 function parseScorePercent_(rawValue, displayValue) {
