@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -20,6 +20,7 @@ interface GlcViewProps {
   students: StudentRecord[];
   idToken: string;
   onGlcNotesUpdated: (updated: GlcNoteUpdatePayload[]) => void;
+  onDirtyChange?: (isDirty: boolean) => void;
   contextLabel?: string;
 }
 
@@ -35,6 +36,7 @@ export function GlcView({
   students,
   idToken,
   onGlcNotesUpdated,
+  onDirtyChange,
   contextLabel,
 }: GlcViewProps) {
   const [noteDrafts, setNoteDrafts] = useState<Record<number, string>>({});
@@ -123,6 +125,22 @@ export function GlcView({
         return orig && noteDrafts[rowNum] !== orig.glcNotes;
       });
   }, [noteDrafts, students]);
+
+  const hasUnsavedChanges = dirtyRowNumbers.length > 0;
+
+  useEffect(() => {
+    onDirtyChange?.(hasUnsavedChanges);
+  }, [hasUnsavedChanges, onDirtyChange]);
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasUnsavedChanges]);
 
   const handleSaveNotes = async () => {
     if (dirtyRowNumbers.length === 0) return;

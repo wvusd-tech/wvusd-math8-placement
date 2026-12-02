@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -27,12 +27,28 @@ interface TeacherDraft {
   teacherComments: string;
 }
 
+const PERIOD_THEMES = [
+  { header: 'bg-slate-100', border: 'border-l-4 border-l-slate-400' },
+  { header: 'bg-blue-50', border: 'border-l-4 border-l-blue-400' },
+  { header: 'bg-teal-50', border: 'border-l-4 border-l-teal-400' },
+  { header: 'bg-indigo-50', border: 'border-l-4 border-l-indigo-400' },
+  { header: 'bg-violet-50', border: 'border-l-4 border-l-violet-400' },
+  { header: 'bg-cyan-50', border: 'border-l-4 border-l-cyan-400' },
+];
+
+function getPeriodTheme(period: string, fallbackIndex: number) {
+  const num = parseInt(period, 10);
+  const idx = !Number.isNaN(num) && num > 0 ? num - 1 : fallbackIndex;
+  return PERIOD_THEMES[idx % PERIOD_THEMES.length];
+}
+
 interface TeacherViewProps {
   students: StudentRecord[];
   idToken: string;
   onStudentsUpdated: (
     updated: Array<TeacherUpdatePayload & { recommendedPlacement: string }>
   ) => void;
+  onDirtyChange?: (isDirty: boolean) => void;
   contextLabel?: string;
 }
 
@@ -40,6 +56,7 @@ export function TeacherView({
   students,
   idToken,
   onStudentsUpdated,
+  onDirtyChange,
   contextLabel,
 }: TeacherViewProps) {
   const [drafts, setDrafts] = useState<Record<number, TeacherDraft>>({});
@@ -90,6 +107,22 @@ export function TeacherView({
         );
       });
   }, [drafts, students]);
+
+  const hasUnsavedChanges = dirtyRowNumbers.length > 0;
+
+  useEffect(() => {
+    onDirtyChange?.(hasUnsavedChanges);
+  }, [hasUnsavedChanges, onDirtyChange]);
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasUnsavedChanges]);
 
   const groupedByPeriod = useMemo(() => {
     const map = new Map<string, StudentRecord[]>();
@@ -305,16 +338,18 @@ export function TeacherView({
           No students assigned to this teacher view.
         </div>
       ) : (
-        groupedByPeriod.map(({ period, students: periodStudents }) => (
+        groupedByPeriod.map(({ period, students: periodStudents }, periodIdx) => {
+          const theme = getPeriodTheme(period, periodIdx);
+          return (
           <section
             key={period}
-            className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"
+            className={`bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden ${theme.border}`}
           >
-            <div className="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
+            <div className={`${theme.header} border-b border-slate-200 px-4 py-2.5 flex items-center justify-between`}>
               <h3 className="text-sm font-semibold text-slate-800">
                 Period {period}
               </h3>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-slate-600 font-medium">
                 {periodStudents.length} student
                 {periodStudents.length === 1 ? '' : 's'}
               </span>
@@ -458,7 +493,8 @@ export function TeacherView({
               </table>
             </div>
           </section>
-        ))
+          );
+        })
       )}
     </div>
   );

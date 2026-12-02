@@ -20,6 +20,7 @@ export default function App() {
   const [students, setStudents] = useState<StudentRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
   const loadData = useCallback(async (token: string) => {
     setLoading(true);
@@ -43,12 +44,30 @@ export default function App() {
   }, []);
 
   const handleSignOut = () => {
+    if (
+      hasUnsavedChanges &&
+      !window.confirm('You have unsaved changes. Discard them and sign out?')
+    ) {
+      return;
+    }
     window.google?.accounts?.id?.disableAutoSelect();
     setIdToken(null);
     setUser(null);
     setDirectory(null);
     setStudents([]);
     setAuthError(null);
+    setHasUnsavedChanges(false);
+  };
+
+  const handleRefresh = () => {
+    if (!idToken) return;
+    if (
+      hasUnsavedChanges &&
+      !window.confirm('You have unsaved changes. Discard them and refresh?')
+    ) {
+      return;
+    }
+    loadData(idToken);
   };
 
   const handleTeacherUpdates = useCallback(
@@ -133,7 +152,7 @@ export default function App() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => loadData(idToken)}
+              onClick={handleRefresh}
               disabled={loading}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 disabled:opacity-50 transition-colors"
             >
@@ -161,6 +180,7 @@ export default function App() {
             students={students}
             idToken={idToken}
             onStudentsUpdated={handleTeacherUpdates}
+            onDirtyChange={setHasUnsavedChanges}
             contextLabel={
               user.teacherMatches.length > 0
                 ? `${user.teacherMatches[0].teacherName} — ${user.teacherMatches[0].site}`
@@ -174,6 +194,7 @@ export default function App() {
             students={students}
             idToken={idToken}
             onGlcNotesUpdated={handleGlcNotesUpdates}
+            onDirtyChange={setHasUnsavedChanges}
             contextLabel={
               user.glcSites.length > 0
                 ? `GLC Placement Review — ${user.glcSites.join(', ')}`
@@ -189,6 +210,7 @@ export default function App() {
             idToken={idToken}
             onStudentsUpdated={handleTeacherUpdates}
             onGlcNotesUpdated={handleGlcNotesUpdates}
+            onDirtyChange={setHasUnsavedChanges}
           />
         )}
       </main>

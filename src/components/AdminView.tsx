@@ -18,6 +18,7 @@ interface AdminViewProps {
     updated: Array<TeacherUpdatePayload & { recommendedPlacement: string }>
   ) => void;
   onGlcNotesUpdated: (updated: GlcNoteUpdatePayload[]) => void;
+  onDirtyChange?: (isDirty: boolean) => void;
 }
 
 type AdminMode = 'TEACHER' | 'GLC';
@@ -28,6 +29,7 @@ export function AdminView({
   idToken,
   onStudentsUpdated,
   onGlcNotesUpdated,
+  onDirtyChange,
 }: AdminViewProps) {
   const [mode, setMode] = useState<AdminMode>('TEACHER');
 
@@ -214,6 +216,7 @@ export function AdminView({
           students={teacherViewStudents}
           idToken={idToken}
           onStudentsUpdated={onStudentsUpdated}
+          onDirtyChange={onDirtyChange}
           contextLabel={
             selectedTeacher !== 'ALL'
               ? `Teacher View: ${selectedTeacher}`
@@ -227,6 +230,7 @@ export function AdminView({
           students={glcViewStudents}
           idToken={idToken}
           onGlcNotesUpdated={onGlcNotesUpdated}
+          onDirtyChange={onDirtyChange}
           contextLabel={
             selectedHsSite !== 'ALL'
               ? `GLC View: ${selectedHsSite}`
