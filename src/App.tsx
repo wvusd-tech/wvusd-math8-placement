@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
-import { Loader2, LogOut, RefreshCw } from 'lucide-react';
+import { useCallback, useMemo, useState } from 'react';
+import { Calendar, Loader2, LogOut, RefreshCw } from 'lucide-react';
 import { AdminView } from './components/AdminView';
 import { GlcView } from './components/GlcView';
 import { GoogleSignInGate } from './components/GoogleSignInGate';
@@ -21,6 +21,23 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [selectedYear, setSelectedYear] = useState<string>('ALL');
+
+  const schoolYears = useMemo(() => {
+    const set = new Set<string>();
+    for (const s of students) {
+      const y = s.schoolYear.trim();
+      if (y) set.add(y);
+    }
+    return Array.from(set).sort((a, b) =>
+      b.localeCompare(a, undefined, { numeric: true })
+    );
+  }, [students]);
+
+  const yearFilteredStudents = useMemo(() => {
+    if (selectedYear === 'ALL') return students;
+    return students.filter((s) => s.schoolYear.trim() === selectedYear);
+  }, [students, selectedYear]);
 
   const loadData = useCallback(async (token: string) => {
     setLoading(true);
@@ -31,6 +48,17 @@ export default function App() {
       setUser(data.user);
       setDirectory(data.directory);
       setStudents(data.students);
+
+      const years = Array.from(
+        new Set(
+          data.students
+            .map((s) => s.schoolYear.trim())
+            .filter(Boolean)
+        )
+      ).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+      setSelectedYear((prev) =>
+        prev !== 'ALL' && years.includes(prev) ? prev : years[0] || 'ALL'
+      );
     } catch (err) {
       setIdToken(null);
       setUser(null);
@@ -150,6 +178,34 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2">
+            {schoolYears.length > 0 && (
+              <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1">
+                <Calendar className="w-3.5 h-3.5 text-slate-500" />
+                <select
+                  aria-label="School Year"
+                  value={selectedYear}
+                  onChange={(e) => {
+                    if (
+                      hasUnsavedChanges &&
+                      !window.confirm(
+                        'You have unsaved changes. Discard them and switch school year?'
+                      )
+                    ) {
+                      return;
+                    }
+                    setSelectedYear(e.target.value);
+                  }}
+                  className="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer"
+                >
+                  {schoolYears.map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                  <option value="ALL">All Years</option>
+                </select>
+              </div>
+            )}
             <button
               type="button"
               onClick={handleRefresh}
@@ -177,7 +233,7 @@ export default function App() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {user.role === 'TEACHER' && (
           <TeacherView
-            students={students}
+            students={yearFilteredStudents}
             idToken={idToken}
             onStudentsUpdated={handleTeacherUpdates}
             onDirtyChange={setHasUnsavedChanges}
@@ -191,7 +247,7 @@ export default function App() {
 
         {user.role === 'GLC' && (
           <GlcView
-            students={students}
+            students={yearFilteredStudents}
             idToken={idToken}
             onGlcNotesUpdated={handleGlcNotesUpdates}
             onDirtyChange={setHasUnsavedChanges}
@@ -205,7 +261,7 @@ export default function App() {
 
         {user.role === 'ADMIN' && (
           <AdminView
-            students={students}
+            students={yearFilteredStudents}
             directory={directory}
             idToken={idToken}
             onStudentsUpdated={handleTeacherUpdates}
