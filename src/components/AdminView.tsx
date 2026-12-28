@@ -84,6 +84,11 @@ export function AdminView({
   const [selectedHsSite, setSelectedHsSite] = useState<string>('ALL');
 
   const teacherViewStudents = useMemo(() => {
+    const selectedTeacherObj =
+      selectedTeacher !== 'ALL'
+        ? teacherList.find((t) => t.teacherName === selectedTeacher)
+        : undefined;
+
     return students.filter((s) => {
       if (
         selectedMsSite !== 'ALL' &&
@@ -93,13 +98,20 @@ export function AdminView({
       }
       if (selectedTeacher !== 'ALL') {
         const tNorm = normalizeText(selectedTeacher);
-        if (normalizeText(s.currentTeacher) !== tNorm) {
+        const matchesName = normalizeText(s.currentTeacher) === tNorm;
+        const matchesEmail = Boolean(
+          selectedTeacherObj?.teacherEmail &&
+            s.teacherEmail &&
+            normalizeText(s.teacherEmail) ===
+              normalizeText(selectedTeacherObj.teacherEmail)
+        );
+        if (!matchesName && !matchesEmail) {
           return false;
         }
       }
       return true;
     });
-  }, [students, selectedMsSite, selectedTeacher]);
+  }, [students, teacherList, selectedMsSite, selectedTeacher]);
 
   const glcViewStudents = useMemo(() => {
     if (selectedHsSite === 'ALL') return students;

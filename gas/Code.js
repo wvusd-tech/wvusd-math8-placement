@@ -49,7 +49,8 @@ const SITES_COL = {
   TEACHER_EMAIL: 2, // C
   GLC: 3,           // D
   GLC_EMAIL: 4,     // E
-  ADMIN: 5          // F
+  ADMIN: 5,         // F
+  SUPER_ADMIN: 6    // G
 };
 
 /**
@@ -188,6 +189,7 @@ function resolveUserFromSites_(email, displayName) {
   }
 
   let isAdmin = false;
+  let isSuperAdmin = false;
   const glcSites = [];
   const teacherMatches = [];
   const allTeachers = [];
@@ -201,6 +203,7 @@ function resolveUserFromSites_(email, displayName) {
     const glcName = String(row[SITES_COL.GLC] || '').trim();
     const glcEmailRaw = String(row[SITES_COL.GLC_EMAIL] || '').trim();
     const adminRaw = String(row[SITES_COL.ADMIN] || '').trim();
+    const superAdminRaw = String(row[SITES_COL.SUPER_ADMIN] || '').trim();
 
     if (site && teacherName) {
       allTeachers.push({
@@ -212,6 +215,10 @@ function resolveUserFromSites_(email, displayName) {
 
     if (site && (glcName || glcEmailRaw)) {
       allGlcSitesMap[site] = true;
+    }
+
+    if (emailMatchesCell_(email, superAdminRaw)) {
+      isSuperAdmin = true;
     }
 
     if (emailMatchesCell_(email, adminRaw)) {
@@ -233,11 +240,12 @@ function resolveUserFromSites_(email, displayName) {
     }
   }
 
-  if (isAdmin) {
+  if (isSuperAdmin || isAdmin) {
     return {
       email: email,
       displayName: displayName,
       role: 'ADMIN',
+      isSuperAdmin: isSuperAdmin,
       glcSites: Object.keys(allGlcSitesMap),
       teacherMatches: teacherMatches,
       directory: {

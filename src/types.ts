@@ -40,6 +40,7 @@ export interface StudentRecord {
   site: string;
   schoolYear: string;
   currentTeacher: string;
+  teacherEmail?: string;
   period: string;
   studentId: string;
   rawScore: string;
